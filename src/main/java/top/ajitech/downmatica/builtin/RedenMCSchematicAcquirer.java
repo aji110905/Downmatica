@@ -39,7 +39,6 @@ public class RedenMCSchematicAcquirer implements SchematicAcquirer {
     private static final String DOWNLOAD_URI_TEMPLATE = REDEN_BASE_URI + "yisibite/%s/download/%s";
     private static final String DETAIL_URI_TEMPLATE = "https://redenmc.com/%s/litematica/%s";
     private static final int PAGE_SIZE = 24;
-    private static final String SOURCE_NAME = "RedenMC";
 
     private String keyword = "";
     @Nullable
@@ -189,7 +188,7 @@ public class RedenMCSchematicAcquirer implements SchematicAcquirer {
 
         @Override
         public String getSource() {
-            return SOURCE_NAME;
+            return "RedenMC";
         }
 
         @Override
