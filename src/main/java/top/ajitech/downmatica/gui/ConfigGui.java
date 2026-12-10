@@ -3,6 +3,7 @@ package top.ajitech.downmatica.gui;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.GuiConfigsBase;
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
+import fi.dy.masa.malilib.gui.button.IButtonActionListener;
 import fi.dy.masa.malilib.util.StringUtils;
 import net.minecraft.client.gui.screens.Screen;
 import top.ajitech.downmatica.DownmaticaMod;
@@ -29,7 +30,7 @@ public class ConfigGui extends GuiConfigsBase {
         int downloadButtonWidth = getStringWidth(downloadButtonDisplay) + 10 * 2;//10为按钮的左右留白
         addButton(
                 new ButtonGeneric(x, y, downloadButtonWidth, 20, downloadButtonDisplay),
-                (button, mouseButton) -> GuiBase.openGui(new BrowserGui(getParent()))
+                (IButtonActionListener) (button, mouseButton) -> GuiBase.openGui(new BrowserGui(getParent()))
         );
 
         x += downloadButtonWidth + 4;//4表示按钮间的间隔
