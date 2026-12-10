@@ -16,6 +16,7 @@ import org.lwjgl.util.tinyfd.TinyFileDialogs;
 //$$ import org.lwjgl.system.MemoryUtil;
 //#endif
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
+import fi.dy.masa.malilib.gui.button.IButtonActionListener;
 import fi.dy.masa.malilib.gui.widgets.WidgetListBase;
 import fi.dy.masa.malilib.gui.widgets.WidgetListEntryBase;
 //#if MC >= 12111
@@ -70,7 +71,7 @@ public class DownloadGui extends GuiListBase<SchematicDownloadInfo, DownloadGui.
         String backButtonDisplay = StringUtils.translate("downmatica.gui.download.button.back.display");
         int backButtonWidth = GuiUtil.getStringWidth(backButtonDisplay) + 10 * 2;//10为按钮的左右留白
         addButton(new ButtonGeneric(x, y, backButtonWidth, 20, backButtonDisplay),
-                (button, mouseButton) -> GuiBase.openGui(getParent())
+                (IButtonActionListener) (button, mouseButton) -> GuiBase.openGui(getParent())
         );
 
         x += backButtonWidth + 4;//4表示按钮间的间隔
@@ -78,7 +79,7 @@ public class DownloadGui extends GuiListBase<SchematicDownloadInfo, DownloadGui.
         String downloadAllButtonDisplay = StringUtils.translate("downmatica.gui.download.button.download_all.display");
         int downloadAllButtonWidth = GuiUtil.getStringWidth(downloadAllButtonDisplay) + 10 * 2;
         addButton(new ButtonGeneric(x, y, downloadAllButtonWidth, 20, downloadAllButtonDisplay),
-                (button, mouseButton) -> Thread.ofVirtual().name("SchematicDownloader").start(() -> {
+                (IButtonActionListener) (button, mouseButton) -> Thread.ofVirtual().name("SchematicDownloader").start(() -> {
                     Path path = getDownloadDirectory();
                     if (path == null) {
                         return;
@@ -229,10 +230,15 @@ public class DownloadGui extends GuiListBase<SchematicDownloadInfo, DownloadGui.
         //$$     RenderUtils.drawOutlinedBox(drawContext, posX, posY, browserWidth, browserHeight, GuiListBase.TOOLTIP_BACKGROUND, GuiBase.COLOR_HORIZONTAL_BAR);
         //$$     super.drawContents(drawContext, mouseX, mouseY, partialTicks);
         //$$ }
-        //#else
+        //#elseif MC < 260400
         //$$ public void drawContents(GuiContext drawContext, int mouseX, int mouseY, float partialTicks) {
         //$$     RenderUtils.drawOutlinedBox(drawContext, posX, posY, browserWidth, browserHeight, GuiListBase.TOOLTIP_BACKGROUND, GuiBase.COLOR_HORIZONTAL_BAR);
         //$$     super.drawContents(drawContext, mouseX, mouseY, partialTicks);
+        //$$ }
+        //#else
+        //$$ public void drawContents(GuiContext drawContext) {
+        //$$     RenderUtils.drawOutlinedBox(drawContext, posX, posY, browserWidth, browserHeight, GuiListBase.TOOLTIP_BACKGROUND, GuiBase.COLOR_HORIZONTAL_BAR);
+        //$$     super.drawContents(drawContext);
         //$$ }
         //#endif
 
@@ -251,7 +257,7 @@ public class DownloadGui extends GuiListBase<SchematicDownloadInfo, DownloadGui.
                 x += width - downloadButtonWidth - 2;//2表示右边留空
                 addButton(
                         new ButtonGeneric(x, y, downloadButtonWidth, buttonHeight, downloadButtonDisplay),
-                        (button, mouseButton) -> Thread.ofVirtual().name("SchematicDownloader").start(() -> {
+                        (IButtonActionListener) (button, mouseButton) -> Thread.ofVirtual().name("SchematicDownloader").start(() -> {
                             Path path = getDownloadDirectory();
                             if (path == null) {
                                 return;
@@ -296,7 +302,7 @@ public class DownloadGui extends GuiListBase<SchematicDownloadInfo, DownloadGui.
             //$$     drawString(drawContext, x + 20, y + (height - GuiUtil.getFontHeight()) / 2, 0xFFFFFFFF, text);
             //$$     super.render(drawContext, mouseX, mouseY, selected);
             //$$ }
-            //#else
+            //#elseif MC < 260400
             //$$ public void render(GuiContext ctx, int mouseX, int mouseY, boolean selected) {
             //$$     if (selected || isMouseOver(mouseX, mouseY)) {
             //$$         RenderUtils.drawRect(ctx, x, y, width, height, 0x70FFFFFF);
@@ -312,6 +318,23 @@ public class DownloadGui extends GuiListBase<SchematicDownloadInfo, DownloadGui.
             //$$     }
             //$$     drawString(ctx, x + 20, y + (height - GuiUtil.getFontHeight()) / 2, 0xFFFFFFFF, text);
             //$$     super.render(ctx, mouseX, mouseY, selected);
+            //$$ }
+            //#else
+            //$$ public void render(GuiContext ctx, boolean selected) {
+            //$$     if (selected || isMouseOver(ctx.mouseX(), ctx.mouseY())) {
+            //$$         RenderUtils.drawRect(ctx, x, y, width, height, 0x70FFFFFF);
+            //$$     } else {
+            //$$         RenderUtils.drawRect(ctx, x, y, width, height, isOdd ? 0x20FFFFFF : 0x50FFFFFF);
+            //$$     }
+            //$$     String text = StringUtils.translate("downmatica.gui.browser.text.unknown");
+            //$$     if (entry != null) {
+            //$$         String string = entry.getLocalFileName();
+            //$$         if (StringUtil.hasText(string)) {
+            //$$             text = string;
+            //$$         }
+            //$$     }
+            //$$     drawString(ctx, x + 20, y + (height - GuiUtil.getFontHeight()) / 2, 0xFFFFFFFF, text);
+            //$$     super.render(ctx, selected);
             //$$ }
             //#endif
         }

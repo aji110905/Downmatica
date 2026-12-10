@@ -32,14 +32,13 @@ import static top.ajitech.downmatica.util.JsonUtil.hasNumber;
  * 此限制仅适用于本文件/类，Downmatica 项目的其余部分仍遵循原有的MIT开源协议。
  */
 public class RedenMCSchematicAcquirer implements SchematicAcquirer {
-    private static final String REDEN_BASE_URI = "https://api.redenmc.com/api/mc-services/";
-    private static final String LIST_URI = REDEN_BASE_URI + "yisibite/";
-    private static final String SEARCH_URI = REDEN_BASE_URI + "litematica/search";
-    private static final String INFO_URI = REDEN_BASE_URI + "yisibite/%s/info/%s";
-    private static final String DOWNLOAD_URI_TEMPLATE = REDEN_BASE_URI + "yisibite/%s/download/%s";
+    private static final String BASE_URI = "https://api.redenmc.com/api/mc-services/";
+    private static final String LIST_URI = BASE_URI + "yisibite/";
+    private static final String SEARCH_URI = BASE_URI + "litematica/search";
+    private static final String INFO_URI = BASE_URI + "yisibite/%s/info/%s";
+    private static final String DOWNLOAD_URI_TEMPLATE = BASE_URI + "yisibite/%s/download/%s";
     private static final String DETAIL_URI_TEMPLATE = "https://redenmc.com/%s/litematica/%s";
     private static final int PAGE_SIZE = 24;
-    private static final String SOURCE_NAME = "RedenMC";
 
     private String keyword = "";
     @Nullable
@@ -189,7 +188,7 @@ public class RedenMCSchematicAcquirer implements SchematicAcquirer {
 
         @Override
         public String getSource() {
-            return SOURCE_NAME;
+            return "RedenMC";
         }
 
         @Override

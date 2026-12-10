@@ -9,6 +9,7 @@ import top.ajitech.downmatica.core.SchematicAcquirerManager;
 import top.ajitech.downmatica.util.GuiUtil;
 import top.ajitech.downmatica.util.StringUtil;
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
+import fi.dy.masa.malilib.gui.button.IButtonActionListener;
 import fi.dy.masa.malilib.gui.widgets.WidgetListBase;
 import fi.dy.masa.malilib.gui.widgets.WidgetListEntryBase;
 import fi.dy.masa.malilib.gui.widgets.WidgetSearchBar;
@@ -56,17 +57,17 @@ public class BrowserGui extends GuiListBase<Schematic, BrowserGui.WidgetList.Ent
         x += downloadButtonWidth + 4;//4表示按钮间的间隔
         String configButtonDisplay = StringUtils.translate("downmatica.gui.common.button.config.display");
         int configButtonWidth = GuiUtil.getStringWidth(configButtonDisplay) + 10 * 2;
-        addButton(new ButtonGeneric(x, y, configButtonWidth, 20, configButtonDisplay), (button, mouseButton) -> GuiBase.openGui(new ConfigGui(getParent())));
+        addButton(new ButtonGeneric(x, y, configButtonWidth, 20, configButtonDisplay), (IButtonActionListener) (button, mouseButton) -> GuiBase.openGui(new ConfigGui(getParent())));
 
         String nextButtonDisplay = StringUtils.translate("downmatica.gui.browser.button.next.display");
         int nextButtonWidth = GuiUtil.getStringWidth(nextButtonDisplay) + 10 * 2;
         x = width - nextButtonWidth - 12;
-        nextPageButton = addButton(new ButtonGeneric(x, y, nextButtonWidth, 20, nextButtonDisplay), (button, mouseButton) -> setPage(page + 1));
+        nextPageButton = addButton(new ButtonGeneric(x, y, nextButtonWidth, 20, nextButtonDisplay), (IButtonActionListener) (button, mouseButton) -> setPage(page + 1));
 
         String lastButtonDisplay = StringUtils.translate("downmatica.gui.browser.button.last.display");
         int lastButtonWidth = GuiUtil.getStringWidth(lastButtonDisplay) + 10 * 2;
         x = x - 4 - lastButtonWidth;
-        lastPageButton = addButton(new ButtonGeneric(x, y, lastButtonWidth, 20, lastButtonDisplay), (button, mouseButton) -> setPage(page - 1));
+        lastPageButton = addButton(new ButtonGeneric(x, y, lastButtonWidth, 20, lastButtonDisplay), (IButtonActionListener) (button, mouseButton) -> setPage(page - 1));
 
         pageTextX = lastPageButton.getX() - 4;
         updatePageButtons();
@@ -97,10 +98,14 @@ public class BrowserGui extends GuiListBase<Schematic, BrowserGui.WidgetList.Ent
     @Override
     //#if MC < 12111
     public void drawContents(GuiGraphics drawContext, int mouseX, int mouseY, float partialTicks) {
-    //#else
-    //$$ public void drawContents(GuiContext drawContext, int mouseX, int mouseY, float partialTicks) {
-    //#endif
         super.drawContents(drawContext, mouseX, mouseY, partialTicks);
+    //#elseif MC < 260400
+    //$$ public void drawContents(GuiContext drawContext, int mouseX, int mouseY, float partialTicks) {
+    //$$     super.drawContents(drawContext, mouseX, mouseY, partialTicks);
+    //#else
+    //$$ public void drawContents(GuiContext drawContext) {
+    //$$     super.drawContents(drawContext);
+    //#endif
         String pageDisplay = StringUtils.translate("downmatica.gui.browser.text.page", page, totalPages < 1 ? "?" : totalPages);
         drawString(drawContext, pageDisplay, pageTextX  - GuiUtil.getStringWidth(pageDisplay), 36, 0xFFFFFFFF);
     }
@@ -216,10 +221,26 @@ public class BrowserGui extends GuiListBase<Schematic, BrowserGui.WidgetList.Ent
         //$$         drawInfo(drawContext, entry, x, y);
         //$$     }
         //$$ }
-        //#else
+        //#elseif MC < 260400
         //$$ public void drawContents(GuiContext drawContext, int mouseX, int mouseY, float partialTicks) {
         //$$     RenderUtils.drawOutlinedBox(drawContext, posX, posY, browserWidth, browserHeight, GuiListBase.TOOLTIP_BACKGROUND, GuiBase.COLOR_HORIZONTAL_BAR);
         //$$     super.drawContents(drawContext, mouseX, mouseY, partialTicks);
+        //$$     int x = posX + totalWidth - infoWidth;
+        //$$     int y = posY;
+        //$$     RenderUtils.drawOutlinedBox(drawContext, x, y, infoWidth, infoHeight, GuiListBase.TOOLTIP_BACKGROUND, GuiBase.COLOR_HORIZONTAL_BAR);
+        //$$     if (entries == null) {
+        //$$         drawLoading(drawContext, x, y);
+        //$$         return;
+        //$$     }
+        //$$     Schematic entry = getLastSelectedEntry();
+        //$$     if (entry != null) {
+        //$$         drawInfo(drawContext, entry, x, y);
+        //$$     }
+        //$$ }
+        //#else
+        //$$ public void drawContents(GuiContext drawContext) {
+        //$$     RenderUtils.drawOutlinedBox(drawContext, posX, posY, browserWidth, browserHeight, GuiListBase.TOOLTIP_BACKGROUND, GuiBase.COLOR_HORIZONTAL_BAR);
+        //$$     super.drawContents(drawContext);
         //$$     int x = posX + totalWidth - infoWidth;
         //$$     int y = posY;
         //$$     RenderUtils.drawOutlinedBox(drawContext, x, y, infoWidth, infoHeight, GuiListBase.TOOLTIP_BACKGROUND, GuiBase.COLOR_HORIZONTAL_BAR);
@@ -358,7 +379,7 @@ public class BrowserGui extends GuiListBase<Schematic, BrowserGui.WidgetList.Ent
                 x += width - downloadButtonWidth - 2;//2表示右边留空
                 ButtonGeneric downloadButton = addButton(
                         new ButtonGeneric(x, y, downloadButtonWidth, buttonHeight, downloadButtonDisplay),
-                        (button, mouseButton) -> GuiBase.openGui(new DownloadGui(BrowserGui.this, entry.getDownloadFileInfos()))
+                        (IButtonActionListener) (button, mouseButton) -> GuiBase.openGui(new DownloadGui(BrowserGui.this, entry.getDownloadFileInfos()))
                 );
                 if (!entry.canDownload()) {
                     downloadButton.setEnabled(false);
@@ -370,7 +391,7 @@ public class BrowserGui extends GuiListBase<Schematic, BrowserGui.WidgetList.Ent
                 Runnable runnable = entry.onDetailButtonClicked();
                 ButtonGeneric detailsButton = addButton(
                         new ButtonGeneric(x, y, detailsButtonWidth, buttonHeight, detailsButtonDisplay),
-                        (button, mouseButton) -> {
+                        (IButtonActionListener) (button, mouseButton) -> {
                             if (runnable == null) {
                                 BrowserGui.this.addMessage(Message.MessageType.ERROR, "downmatica.gui.browser.button.details.massage.open_web_page_failed");
                                 return;
@@ -418,7 +439,7 @@ public class BrowserGui extends GuiListBase<Schematic, BrowserGui.WidgetList.Ent
             //$$     drawString(drawContext, x + 20, y + (height - GuiUtil.getFontHeight()) / 2 , 0xFFFFFFFF, text);
             //$$     super.render(drawContext, mouseX, mouseY, selected);
             //$$ }
-            //#else
+            //#elseif MC < 260400
             //$$ public void render(GuiContext ctx, int mouseX, int mouseY, boolean selected) {
             //$$     if (selected || isMouseOver(mouseX, mouseY)) {
             //$$         RenderUtils.drawRect(ctx, x, y, width, height, 0x70FFFFFF);
@@ -434,6 +455,25 @@ public class BrowserGui extends GuiListBase<Schematic, BrowserGui.WidgetList.Ent
             //$$     }
             //$$     drawString(ctx, x + 20, y + (height - GuiUtil.getFontHeight()) / 2 , 0xFFFFFFFF, text);
             //$$     super.render(ctx, mouseX, mouseY, selected);
+            //$$ }
+            //#else
+            //$$ public void render(GuiContext ctx, boolean selected) {
+            //$$     int mouseX = ctx.mouseX();
+            //$$     int mouseY = ctx.mouseY();
+            //$$     if (selected || isMouseOver(mouseX, mouseY)) {
+            //$$         RenderUtils.drawRect(ctx, x, y, width, height, 0x70FFFFFF);
+            //$$     } else {
+            //$$         RenderUtils.drawRect(ctx, x, y, width, height, isOdd ? 0x20FFFFFF : 0x50FFFFFF);
+            //$$     }
+            //$$     String text = StringUtils.translate("downmatica.gui.browser.text.unknown");
+            //$$     if (entry != null){
+            //$$         String string = entry.getTitle();
+            //$$         if (StringUtil.hasText(string)) {
+            //$$             text = string;
+            //$$         }
+            //$$     }
+            //$$     drawString(ctx, x + 20, y + (height - GuiUtil.getFontHeight()) / 2 , 0xFFFFFFFF, text);
+            //$$     super.render(ctx, selected);
             //$$ }
             //#endif
         }

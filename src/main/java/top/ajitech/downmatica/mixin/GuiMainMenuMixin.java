@@ -1,5 +1,6 @@
 package top.ajitech.downmatica.mixin;
 
+import fi.dy.masa.malilib.gui.button.IButtonActionListener;
 import top.ajitech.downmatica.core.ConfigHandler;
 import top.ajitech.downmatica.gui.BrowserGui;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -32,7 +33,7 @@ public abstract class GuiMainMenuMixin extends GuiBase {
         int y = 30 + (2 + height) * 2;//30为原方法中按钮的顶边界，2为按钮之间的空隙
         addButton(
                 new ButtonGeneric(x, y, width, height, getButtonText(), (IGuiIcon) null),
-                (button, mouseButton) -> GuiBase.openGui(new BrowserGui(this))
+                (IButtonActionListener) (button, mouseButton) -> GuiBase.openGui(new BrowserGui(this))
         );
     }
 
